@@ -2,22 +2,22 @@
 // @ts-check
 import path from 'node:path';
 import {
-  VALID_STATUSES,
+  VALID_TYPES,
   addContact,
   countConnections,
   draftOutreach,
   readContacts,
   removeContact,
   resolveContactsRoot,
-  updateContactStatus,
+  updateContact,
 } from './_store.mjs';
 
 const USAGE = `Usage: node cli.mjs <command> [options]
 
 Commands:
-  list    [--company <name>] [--status <status>] [--json]
-  add     --name <name> --company <company> [--role <role>] [--source <source>] [--linkedin <url>] [--email <email>] [--notes <notes>] [--status <status>] [--json]
-  status  --id <c-N|N> --status <${VALID_STATUSES.join('|')}> [--json]
+  list    [--company <name>] [--type <type>] [--json]
+  add     --name <name> --company <company> [--type <${VALID_TYPES.join('|')}>] [--title <title>] [--phone <phone>] [--email <email>] [--linkedin <url>] [--tracker <num|->] [--notes <notes>] [--json]
+  update  --id <c-N|N> [--type <type>] [--title <title>] [--phone <phone>] [--email <email>] [--linkedin <url>] [--tracker <num|->] [--notes <notes>] [--json]
   remove  --id <c-N|N> [--json]
   draft   --id <c-N|N> [--role <role>] [--json]
 
@@ -41,7 +41,7 @@ function parseArgs(argv) {
       } else {
         const key = arg.slice(2);
         const next = argv[i + 1];
-        if (next === undefined || next.startsWith('-')) {
+        if (next === undefined || (next.startsWith('-') && next !== '-')) {
           throw new Error(`Missing value for --${key}`);
         }
         flags[key] = next;
@@ -84,9 +84,9 @@ function main(argv) {
         const needle = String(flags.company).trim().toLowerCase();
         contacts = contacts.filter((c) => c.company.toLowerCase().includes(needle));
       }
-      if (flags.status) {
-        const want = String(flags.status).trim().toLowerCase();
-        contacts = contacts.filter((c) => c.status.toLowerCase() === want);
+      if (flags.type) {
+        const want = String(flags.type).trim().toLowerCase();
+        contacts = contacts.filter((c) => c.type.toLowerCase() === want);
       }
       const conn = countConnections(root);
       if (flags.json) {
@@ -95,7 +95,7 @@ function main(argv) {
         console.log('No contacts saved yet.');
       } else {
         for (const c of contacts) {
-          console.log(`${c.id}  ${c.name}  [${c.company}${c.role ? ` — ${c.role}` : ''}]  (${c.status})`);
+          console.log(`${c.id}  ${c.name}  [${c.company}${c.title ? ` — ${c.title}` : ''}]  (${c.type})`);
         }
       }
       return;
@@ -105,25 +105,32 @@ function main(argv) {
       const contact = addContact(root, {
         name: flags.name,
         company: flags.company,
-        role: flags.role,
-        source: flags.source,
-        linkedin: flags.linkedin,
+        type: flags.type,
+        title: flags.title ?? flags.role,
+        phone: flags.phone,
         email: flags.email,
+        linkedin: flags.linkedin,
+        tracker: flags.tracker,
         notes: flags.notes,
-        status: flags.status,
       });
       if (flags.json) console.log(JSON.stringify({ ok: true, contact }, null, 2));
-      else console.log(`Added ${contact.id}: ${contact.name} at ${contact.company} (${contact.status})`);
+      else console.log(`Saved ${contact.id}: ${contact.name} at ${contact.company} (${contact.type})`);
       return;
     }
 
-    if (command === 'status') {
-      if (!flags.id || !flags.status) {
-        throw new Error('status requires --id and --status');
-      }
-      const contact = updateContactStatus(root, flags.id, flags.status);
+    if (command === 'update') {
+      if (!flags.id) throw new Error('update requires --id');
+      const contact = updateContact(root, flags.id, {
+        type: flags.type,
+        title: flags.title ?? flags.role,
+        phone: flags.phone,
+        email: flags.email,
+        linkedin: flags.linkedin,
+        tracker: flags.tracker,
+        notes: flags.notes,
+      });
       if (flags.json) console.log(JSON.stringify({ ok: true, contact }, null, 2));
-      else console.log(`Updated ${contact.id}: ${contact.status}`);
+      else console.log(`Updated ${contact.id}: ${contact.name} (${contact.type})`);
       return;
     }
 

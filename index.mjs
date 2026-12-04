@@ -1,6 +1,6 @@
 // @ts-check
 // Contacts & Network plugin entrypoint.
-// Local-first CRM and outreach helper backed by {dataRoot}/data/contacts-crm.tsv.
+// Local-first CRM and outreach helper backed by core's 9-column {dataRoot}/data/contacts.tsv.
 // Does not source external job postings or send messages automatically.
 import { countConnections, readContacts } from './_store.mjs';
 
@@ -9,7 +9,7 @@ export default {
     const contacts = readContacts(ctx.dataRoot);
     const { hasConnectionsFile, connectionsCount } = countConnections(ctx.dataRoot);
     ctx.log(
-      `contacts: ${contacts.length} saved contact(s) in data/contacts-crm.tsv` +
+      `contacts: ${contacts.length} saved contact(s) in data/contacts.tsv` +
         (hasConnectionsFile ? `; ${connectionsCount} LinkedIn Connections.csv row(s) detected` : '') +
         '. Run cli.mjs --help from the installed plugin directory to manage contacts.',
     );
@@ -37,13 +37,19 @@ export default {
           company: app.company,
           role: app.role,
           status: app.status,
-          contacts: teamContacts.map((c) => ({ id: c.id, name: c.name, role: c.role, status: c.status })),
+          contacts: teamContacts.map((c) => ({
+            id: c.id,
+            name: c.name,
+            type: c.type,
+            title: c.title,
+            tracker: c.tracker,
+          })),
         });
       }
     }
 
     ctx.log(
-      `contacts export${ctx.dryRun ? ' (dry-run)' : ''}: ${matches.length} tracker application(s) match saved contacts in data/contacts-crm.tsv.`,
+      `contacts export${ctx.dryRun ? ' (dry-run)' : ''}: ${matches.length} tracker application(s) match saved contacts in data/contacts.tsv.`,
     );
     return { pushed: matches.length, matches };
   },
