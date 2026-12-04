@@ -1,6 +1,6 @@
 // @ts-check
 // Contacts & Network plugin entrypoint.
-// Local-first CRM and outreach helper backed by {dataRoot}/data/contacts.tsv.
+// Local-first CRM and outreach helper backed by {dataRoot}/data/contacts-crm.tsv.
 // Does not source external job postings or send messages automatically.
 import { countConnections, readContacts } from './_store.mjs';
 
@@ -9,7 +9,7 @@ export default {
     const contacts = readContacts(ctx.dataRoot);
     const { hasConnectionsFile, connectionsCount } = countConnections(ctx.dataRoot);
     ctx.log(
-      `contacts: ${contacts.length} saved contact(s) in data/contacts.tsv` +
+      `contacts: ${contacts.length} saved contact(s) in data/contacts-crm.tsv` +
         (hasConnectionsFile ? `; ${connectionsCount} LinkedIn Connections.csv row(s) detected` : '') +
         '. Run cli.mjs --help from the installed plugin directory to manage contacts.',
     );
@@ -43,7 +43,7 @@ export default {
     }
 
     ctx.log(
-      `contacts export${ctx.dryRun ? ' (dry-run)' : ''}: ${matches.length} tracker application(s) match saved contacts in data/contacts.tsv.`,
+      `contacts export${ctx.dryRun ? ' (dry-run)' : ''}: ${matches.length} tracker application(s) match saved contacts in data/contacts-crm.tsv.`,
     );
     return { pushed: matches.length, matches };
   },

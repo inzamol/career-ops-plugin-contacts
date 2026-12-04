@@ -1,5 +1,6 @@
 // @ts-check
-// Local-first contact & referral CRM helpers backed by data/contacts.tsv.
+// Local-first contact & referral CRM helpers backed by data/contacts-crm.tsv
+// (kept separate from the core 9-column phonebook data/contacts.tsv).
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -82,7 +83,7 @@ export function atomicWrite(file, content) {
 }
 
 export function contactsFilePath(root) {
-  return path.join(root, 'data', 'contacts.tsv');
+  return path.join(root, 'data', 'contacts-crm.tsv');
 }
 
 export function readContacts(root) {

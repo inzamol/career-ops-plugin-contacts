@@ -4,7 +4,7 @@ Local-first contact, recruiter, and referral CRM plugin for [career-ops](https:/
 
 ## What it does
 
-- Stores recruiter, hiring-manager, and referral contacts in `{DATA_ROOT}/data/contacts.tsv` via atomic TSV writes.
+- Stores recruiter, hiring-manager, and referral contacts in `{DATA_ROOT}/data/contacts-crm.tsv` via atomic TSV writes (separate from the core 9-column `{DATA_ROOT}/data/contacts.tsv` phonebook).
 - Reports counts from a user-exported `{DATA_ROOT}/data/Connections.csv` if present (never scrapes or logs into LinkedIn).
 - Matches saved contacts against your tracker applications via `node plugins.mjs run contacts export`.
 - Prints editable outreach drafts (`humanInTheLoop: true`) without ever sending emails or messages automatically.

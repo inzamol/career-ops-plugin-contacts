@@ -27,12 +27,20 @@ assert.deepEqual(manifest.requiredEnv, []);
 assert.deepEqual(manifest.allowedHosts, []);
 
 await withTempRoot(async (root) => {
+  const corePhonebookPath = path.join(root, 'data', 'contacts.tsv');
+  const corePhonebookContent =
+    '# name\tcompany\ttype\ttitle\tphone\temail\tlinkedin\ttracker#\tnotes\n' +
+    'Core Contact\tCoreCo\trecruiter\tSourcer\t+15550100\tcore@core.co\thttps://linkedin.com/in/core\t42\tKeep untouched\n';
+  writeFileSync(corePhonebookPath, corePhonebookContent, 'utf8');
+
   const added = store.addContact(root, {
     name: 'Jane\tDoe',
     company: 'Acme\nCorp',
     role: 'Recruiter',
     notes: 'Met at\rconference',
   });
+  assert.equal(store.contactsFilePath(root), path.join(root, 'data', 'contacts-crm.tsv'));
+  assert.equal(readFileSync(corePhonebookPath, 'utf8'), corePhonebookContent);
   assert.equal(added.status, 'identified');
   assert.equal(added.name, 'Jane Doe');
   assert.equal(added.company, 'Acme Corp');

@@ -1,6 +1,6 @@
 # Contacts & Network skill
 
-Manage warm connections, recruiters, and hiring-manager contacts locally under `data/contacts.tsv` without adding CRM complexity to the core app.
+Manage warm connections, recruiters, and hiring-manager contacts locally under `data/contacts-crm.tsv` (separate from the core 9-column `data/contacts.tsv` phonebook) without adding CRM complexity to the core app.
 
 ## Security & source-of-truth rules
 
@@ -34,6 +34,6 @@ node <plugin-dir>/cli.mjs remove --id c-1
 ```bash
 node plugins.mjs add contacts
 node plugins.mjs enable contacts --confirm
-node plugins.mjs run contacts              # summary of contacts.tsv & Connections.csv
+node plugins.mjs run contacts              # summary of contacts-crm.tsv & Connections.csv
 node plugins.mjs run contacts export       # match active tracker applications against saved contacts
 ```
